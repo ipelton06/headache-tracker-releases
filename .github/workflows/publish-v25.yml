@@ -1,0 +1,20 @@
+name: Publish verified v25 APK
+on:
+  push:
+    branches: [publish-v25]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify signed build and publish the update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'fa1c638f8eee293ba70f6fbb2be11f186a97a64267322532ae54adf7c3d15e75  headache-diary.apk' | sha256sum -c -
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq .tag_name)" = v24
+          gh release create v25 headache-diary.apk --target main --title 'Version 25' --notes 'Fixes lost hourly pain and medication edits, duplicate dose times and headache entries, incorrect medication units, and the missing hour when daylight saving time ends.' --latest
